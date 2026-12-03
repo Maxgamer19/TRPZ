@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+node "ПК користувача" <<device>> as pc {
+  node "ОС Windows 10/11" <<execution environment>> as os {
+    node ".NET 8 Desktop Runtime" <<execution environment>> as rt {
+      artifact "EmailClient.exe" as exe
+      artifact "EmailClient.Data.dll" as dll
+      artifact "Microsoft.Data.Sqlite.dll" as sqlite
+    }
+    database "email_client.db\n(%LocalAppData%\\EmailClient)" <<artifact>> as dbf
+  }
+}
+node "SMTP-сервер провайдера\n(smtp.gmail.com, smtp.ukr.net, smtp.i.ua)" <<device>> as smtp
+node "IMAP / POP3 сервер провайдера\n(imap.gmail.com, imap.ukr.net, imap.i.ua)" <<device>> as imap
+exe ..> dll : <<use>>
+dll ..> sqlite : <<use>>
+sqlite --> dbf : файловий доступ
+pc "1..*" -- "1" smtp : SMTP over TLS\n(порт 587 / 465)
+pc "1..*" -- "1" imap : IMAP / POP3 over SSL\n(порт 993 / 995)
+@enduml

@@ -1,0 +1,57 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+autonumber
+actor "Користувач" as U
+participant "ComposeForm" as CF
+participant "MailService" as MS
+participant "SmtpMailSender" as SS
+participant "MessageRepository" as MR
+participant "AttachmentRepository" as AR
+database "SQLite" as DB
+participant "SMTP-сервер" as SMTP
+
+U -> CF : заповнює «Кому», «Тема», «Текст»
+U -> CF : «Прикріпити файл»
+CF -> MS : CreateAttachment(path)
+alt розмір <= 25 МБ
+  MS --> CF : Attachment
+  CF --> U : файл у списку вкладень
+else файл завеликий
+  MS --> CF : InvalidOperationException
+  CF --> U : «файл більший за 25 МБ»
+end
+U -> CF : «Надіслати»
+CF -> MS : Send(account, message, useServer)
+activate MS
+MS -> MS : перевірка адрес одержувачів
+alt адреса некоректна
+  MS --> CF : ArgumentException
+  CF --> U : підсвітити поле «Кому»
+else адреси коректні
+  opt useServer = true
+    MS -> SS : Send(account, message)
+    SS -> SMTP : SMTP + TLS
+    alt помилка сервера
+      SMTP --> SS : помилка
+      SS --> MS : SmtpException
+      MS -> MR : Add(message) у «Чернетки»
+      MR -> DB : INSERT INTO Messages
+      MS --> CF : SendResult(false)
+      CF --> U : «лист збережено в Чернетки»
+    else успіх
+      SMTP --> SS : 250 OK
+    end
+  end
+  MS -> MR : Add(message) у «Надіслані»
+  MR -> DB : INSERT INTO Messages
+  loop для кожного вкладення
+    MR -> AR : Add(attachment)
+    AR -> DB : INSERT INTO Attachments
+  end
+  MS --> CF : SendResult(true)
+  CF --> U : «Лист надіслано»
+end
+deactivate MS
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+autonumber
+actor "Користувач" as U
+participant "MainForm" as MF
+participant "AccountForm" as AF
+participant "AccountService" as AS
+participant "ProviderPresets" as PP
+participant "AccountRepository" as AR
+participant "FolderRepository" as FR
+database "SQLite" as DB
+
+U -> MF : «Додати обліковий запис»
+MF -> AF : ShowDialog()
+activate AF
+U -> AF : вводить e-mail, ім'я, пароль
+AF -> AS : AutoConfigure(account)
+AS -> PP : TryApply(account)
+alt провайдер відомий (gmail / ukr.net / i.ua)
+  PP --> AS : true, сервери і порти заповнено
+  AS --> AF : true
+  AF -> AF : підставити налаштування у поля
+else провайдер невідомий
+  PP --> AS : false
+  AS --> AF : false
+  AF --> U : «введіть налаштування вручну»
+  U -> AF : вводить сервери та порти
+end
+U -> AF : «Зберегти»
+AF -> AS : AddAccount(account)
+activate AS
+AS -> AS : перевірка e-mail та полів
+AS -> AR : GetByEmail(email)
+AR -> DB : SELECT
+DB --> AR : null
+alt дані коректні
+  AS -> AR : Add(account)
+  AR -> DB : INSERT INTO Accounts
+  DB --> AR : Id
+  AS -> FR : CreateDefaultFolders(accountId)
+  FR -> DB : INSERT INTO Folders (x5)
+  AS --> AF : account
+  AF --> MF : DialogResult.OK
+  deactivate AF
+  MF -> AS : GetAccounts()
+  AS -> AR : GetAll()
+  AR -> DB : SELECT
+  MF --> U : новий обліковий запис і папки на екрані
+else помилка (некоректні дані / дублікат)
+  AS --> AF : ArgumentException / InvalidOperationException
+  AF --> U : повідомлення про помилку
+end
+deactivate AS
+@enduml

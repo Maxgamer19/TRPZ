@@ -1,0 +1,46 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam componentStyle uml2
+package "EmailClient.exe (EmailClient.Desktop)" {
+  [MainForm] as MF
+  [AccountForm] as AF
+  [ComposeForm] as CF
+  component "Сервіси бізнес-логіки" as SVC {
+    [AccountService] as AS
+    [MailService] as MS
+    [ProviderPresets] as PP
+    [SmtpMailSender] as SMS
+    [DemoIncomingMailSource] as DIS
+  }
+}
+package "EmailClient.Data.dll" {
+  [Models] as MOD
+  [Repositories\n(IRepository<T>)] as REP
+  [DatabaseContext] as DBC
+}
+[Microsoft.Data.Sqlite.dll] as SQ
+[System.Net.Mail] as NETMAIL
+database "email_client.db" as DB
+cloud "Поштовий сервер" as SERVER
+
+MF ..> AF
+MF ..> CF
+MF ..> AS
+MF ..> MS
+AF ..> AS
+CF ..> MS
+AS ..> PP
+AS ..> REP
+MS ..> REP
+MS ..> SMS
+MS ..> DIS
+SMS ..> NETMAIL
+NETMAIL ..> SERVER : SMTP
+REP ..> MOD
+REP ..> DBC
+DBC ..> SQ
+SQ ..> DB
+SVC ..> MOD
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+autonumber
+actor "Користувач" as U
+participant "MainForm" as MF
+participant "MailService" as MS
+participant "DemoIncomingMailSource" as SRC
+participant "FolderRepository" as FR
+participant "MessageRepository" as MR
+database "SQLite" as DB
+
+U -> MF : «Отримати пошту»
+MF -> MS : ReceiveMail(account)
+activate MS
+MS -> FR : GetByType(Inbox), GetByType(Spam)
+FR -> DB : SELECT
+MS -> SRC : FetchNew(account)
+SRC --> MS : нові листи
+loop для кожного листа
+  alt категорія «Реклама»
+    MS -> MS : FolderId = Спам
+  else
+    MS -> MS : FolderId = Вхідні
+  end
+  MS -> MR : Add(message)
+  MR -> DB : INSERT INTO Messages (IsRead = 0)
+end
+MS --> MF : кількість нових листів
+deactivate MS
+MF -> MS : GetFolders(), CountUnread()
+MS -> MR : CountUnread(folderId)
+MR -> DB : SELECT COUNT(*)
+MF -> MS : GetMessages(folderId)
+MS -> MR : GetByFolder(folderId)
+MR -> DB : SELECT
+DB --> MR : рядки
+MR --> MS : List<MailMessage>
+MS --> MF : листи
+MF --> U : список листів, непрочитані - жирним
+@enduml
