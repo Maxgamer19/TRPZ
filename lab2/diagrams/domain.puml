@@ -1,0 +1,50 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+hide circle
+hide methods
+class "Обліковий запис\n(Account)" as Account {
+  email
+  ім'я відправника
+  пароль
+  протокол (POP3 / IMAP)
+  вхідний сервер, порт
+  SMTP сервер, порт
+  SSL
+}
+class "Папка\n(Folder)" as Folder {
+  назва
+  тип (Вхідні, Надіслані,\nЧернетки, Спам, Кошик, Власна)
+}
+class "Лист\n(MailMessage)" as Message {
+  від
+  кому, копія
+  тема
+  текст
+  дата
+  прочитаний
+  чернетка
+  важливість
+  категорія
+}
+class "Вкладення\n(Attachment)" as Attachment {
+  ім'я файлу
+  MIME-тип
+  розмір
+  шлях
+}
+class "Контакт\n(Contact)" as Contact {
+  ім'я
+  email
+}
+class "Поштовий сервер\n(MailServer)" as Server {
+  адреса
+  порт
+  протокол
+}
+Account "1" *-- "1..*" Folder : містить
+Folder "1" o-- "0..*" Message : зберігає
+Message "1" *-- "0..*" Attachment : має
+Account "1" *-- "0..*" Contact : адресна книга
+Account "1..*" --> "2" Server : підключається
+@enduml

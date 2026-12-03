@@ -1,0 +1,61 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+hide circle
+skinparam linetype ortho
+entity Accounts {
+  * Id : INTEGER <<PK>>
+  --
+  * Email : TEXT <<UNIQUE>>
+  * DisplayName : TEXT
+  * Password : TEXT
+  * IncomingProtocol : INTEGER
+  * IncomingServer : TEXT
+  * IncomingPort : INTEGER
+  * SmtpServer : TEXT
+  * SmtpPort : INTEGER
+  * UseSsl : INTEGER
+}
+entity Folders {
+  * Id : INTEGER <<PK>>
+  --
+  * AccountId : INTEGER <<FK>>
+  * Name : TEXT
+  * Type : INTEGER
+}
+entity Messages {
+  * Id : INTEGER <<PK>>
+  --
+  * FolderId : INTEGER <<FK>>
+  * FromAddr : TEXT
+  * ToAddr : TEXT
+  Cc : TEXT
+  Subject : TEXT
+  Body : TEXT
+  * Date : TEXT
+  * IsRead : INTEGER
+  * IsDraft : INTEGER
+  * Importance : INTEGER
+  Category : TEXT
+}
+entity Attachments {
+  * Id : INTEGER <<PK>>
+  --
+  * MessageId : INTEGER <<FK>>
+  * FileName : TEXT
+  * MimeType : TEXT
+  * Size : INTEGER
+  * FilePath : TEXT
+}
+entity Contacts {
+  * Id : INTEGER <<PK>>
+  --
+  * AccountId : INTEGER <<FK>>
+  * Name : TEXT
+  * Email : TEXT
+}
+Accounts ||--o{ Folders
+Accounts ||--o{ Contacts
+Folders ||--o{ Messages
+Messages ||--o{ Attachments
+@enduml

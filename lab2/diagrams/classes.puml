@@ -1,0 +1,124 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+package Models {
+  class Account {
+    +Id : int
+    +Email : string
+    +DisplayName : string
+    +Password : string
+    +IncomingProtocol : IncomingProtocol
+    +IncomingServer : string
+    +IncomingPort : int
+    +SmtpServer : string
+    +SmtpPort : int
+    +UseSsl : bool
+    +Folders : List<Folder>
+  }
+  class Folder {
+    +Id : int
+    +AccountId : int
+    +Name : string
+    +Type : FolderType
+    +Messages : List<MailMessage>
+  }
+  class MailMessage {
+    +Id : int
+    +FolderId : int
+    +From : string
+    +To : string
+    +Cc : string
+    +Subject : string
+    +Body : string
+    +Date : DateTime
+    +IsRead : bool
+    +IsDraft : bool
+    +Importance : Importance
+    +Category : string
+    +Attachments : List<Attachment>
+  }
+  class Attachment {
+    +Id : int
+    +MessageId : int
+    +FileName : string
+    +MimeType : string
+    +Size : long
+    +FilePath : string
+  }
+  class Contact {
+    +Id : int
+    +AccountId : int
+    +Name : string
+    +Email : string
+  }
+  enum IncomingProtocol {
+    Pop3
+    Imap
+  }
+  enum FolderType {
+    Inbox
+    Sent
+    Drafts
+    Spam
+    Trash
+    Custom
+  }
+  enum Importance {
+    Low
+    Normal
+    High
+  }
+}
+package Data {
+  class DatabaseContext {
+    -_connectionString : string
+    +CreateConnection() : SqliteConnection
+    +EnsureCreated() : void
+  }
+  interface "IRepository<T>" as IRepo {
+    +GetById(id : int) : T
+    +GetAll() : IEnumerable<T>
+    +Add(entity : T) : int
+    +Update(entity : T) : void
+    +Delete(id : int) : void
+  }
+  class AccountRepository {
+    +GetByEmail(email : string) : Account
+  }
+  class FolderRepository {
+    +GetByAccount(accountId : int) : IEnumerable<Folder>
+    +GetByType(accountId : int, type : FolderType) : Folder
+    +CreateDefaultFolders(accountId : int) : void
+  }
+  class MessageRepository {
+    +GetByFolder(folderId : int) : IEnumerable<MailMessage>
+    +Search(text : string) : IEnumerable<MailMessage>
+    +MarkAsRead(id : int, isRead : bool) : void
+    +MoveToFolder(id : int, folderId : int) : void
+  }
+  class AttachmentRepository {
+    +GetByMessage(messageId : int) : IEnumerable<Attachment>
+  }
+  class ContactRepository {
+    +GetByAccount(accountId : int) : IEnumerable<Contact>
+  }
+}
+Account "1" *-- "*" Folder
+Folder "1" o-- "*" MailMessage
+MailMessage "1" *-- "*" Attachment
+Account ..> IncomingProtocol
+Folder ..> FolderType
+MailMessage ..> Importance
+IRepo <|.. AccountRepository
+IRepo <|.. FolderRepository
+IRepo <|.. MessageRepository
+IRepo <|.. AttachmentRepository
+IRepo <|.. ContactRepository
+AccountRepository --> DatabaseContext
+FolderRepository --> DatabaseContext
+MessageRepository --> DatabaseContext
+AttachmentRepository --> DatabaseContext
+ContactRepository --> DatabaseContext
+MessageRepository --> AttachmentRepository
+@enduml
