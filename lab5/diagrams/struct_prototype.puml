@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class Client
+interface Prototype {
+  + clone() : Prototype
+}
+class ConcretePrototype1 {
+  - field1
+  + clone() : Prototype
+}
+class ConcretePrototype2 {
+  - field2
+  + clone() : Prototype
+}
+Client --> Prototype
+Prototype <|.. ConcretePrototype1
+Prototype <|.. ConcretePrototype2
+note bottom of ConcretePrototype1 : return new ConcretePrototype1(this)
+@enduml

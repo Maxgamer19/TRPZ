@@ -1,0 +1,31 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class Invoker {
+  - command : Command
+  + setCommand(c : Command)
+  + executeCommand()
+}
+interface Command {
+  + execute()
+  + undo()
+}
+class ConcreteCommand {
+  - receiver : Receiver
+  - params
+  + execute()
+  + undo()
+}
+class Receiver {
+  + operation(params)
+}
+class Client
+Invoker o--> Command
+Command <|.. ConcreteCommand
+ConcreteCommand --> Receiver
+Client ..> ConcreteCommand : створює
+Client ..> Receiver
+note bottom of ConcreteCommand : receiver.operation(params)
+@enduml

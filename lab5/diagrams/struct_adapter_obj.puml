@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class Client
+interface Target {
+  + request()
+}
+class Adapter {
+  - adaptee : Adaptee
+  + request()
+}
+class Adaptee {
+  + specificRequest()
+}
+Client --> Target
+Target <|.. Adapter
+Adapter o--> Adaptee
+note bottom of Adapter : adaptee.specificRequest()
+@enduml

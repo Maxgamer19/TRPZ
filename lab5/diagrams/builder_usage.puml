@@ -1,0 +1,62 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+interface IMessageBuilder <<Builder>> {
+  + Reset()
+  + SetSender(email, displayName)
+  + SetRecipients(to, cc)
+  + SetSubject(subject)
+  + SetBody(body)
+  + SetImportance(importance)
+  + SetCategory(category)
+  + SetDate(date)
+  + AddAttachment(attachment)
+}
+class MailMessageBuilder <<ConcreteBuilder>> {
+  - _message : MailMessage
+  + GetResult() : MailMessage
+}
+class MimeMessageBuilder <<ConcreteBuilder>> {
+  - _mime : System.Net.Mail.MailMessage
+  + GetResult() : System.Net.Mail.MailMessage
+}
+class MessageDirector <<Director>> {
+  - _builder : IMessageBuilder
+  + Builder : IMessageBuilder
+  + BuildNew(account, signature)
+  + BuildReply(account, original, signature)
+  + BuildForward(account, original, signature)
+  + BuildCopy(account, source)
+}
+class "MailMessage\n(модель БД)" as MM <<Product>>
+class "System.Net.Mail.MailMessage\n(MIME-лист)" as MIME <<Product>>
+class MainForm <<Client>> {
+  - Compose()
+  - Reply()
+  - Forward()
+  - ExportEml()
+}
+class SmtpMailSender <<Client>> {
+  + Send(account, message)
+}
+class EmlExporter <<Client>> {
+  + {static} Export(account, message, path)
+}
+class ComposeForm
+
+MessageDirector o--> IMessageBuilder
+IMessageBuilder <|.. MailMessageBuilder
+IMessageBuilder <|.. MimeMessageBuilder
+MailMessageBuilder ..> MM : створює
+MimeMessageBuilder ..> MIME : створює
+MainForm ..> MessageDirector
+MainForm ..> MailMessageBuilder
+MainForm ..> ComposeForm : передає MailMessage
+MainForm ..> EmlExporter
+SmtpMailSender ..> MessageDirector
+SmtpMailSender ..> MimeMessageBuilder
+EmlExporter ..> MessageDirector
+EmlExporter ..> MimeMessageBuilder
+@enduml

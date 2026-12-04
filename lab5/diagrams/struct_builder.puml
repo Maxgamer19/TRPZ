@@ -1,0 +1,38 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class Director {
+  - builder : Builder
+  + construct()
+}
+interface Builder {
+  + reset()
+  + buildPartA()
+  + buildPartB()
+}
+class ConcreteBuilder1 {
+  - product : Product1
+  + getResult() : Product1
+}
+class ConcreteBuilder2 {
+  - product : Product2
+  + getResult() : Product2
+}
+class Product1
+class Product2
+class Client
+Director o--> Builder
+Builder <|.. ConcreteBuilder1
+Builder <|.. ConcreteBuilder2
+ConcreteBuilder1 ..> Product1
+ConcreteBuilder2 ..> Product2
+Client ..> Director
+Client ..> ConcreteBuilder1
+note bottom of Director
+  builder.reset()
+  builder.buildPartA()
+  builder.buildPartB()
+end note
+@enduml
