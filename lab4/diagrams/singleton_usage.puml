@@ -1,0 +1,61 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class AppSettings <<Singleton>> {
+  - {static} _instance : Lazy<AppSettings>
+  - {static} _createdCount : int
+  - _fileLock : object
+  + DatabasePath : string
+  + SendViaSmtpByDefault : bool
+  + Signature : string
+  + MaxAttachmentSizeMb : int
+  + ReceiveMailOnStartup : bool
+  + ConfirmPermanentDelete : bool
+  + FilePath : string
+  + {static} Instance : AppSettings
+  + {static} CreatedCount : int
+  + Changed : EventHandler
+  - AppSettings()
+  + Load() : void
+  + Save() : void
+}
+note left of AppSettings
+  Instance => _instance.Value
+  (ледача потокобезпечна ініціалізація,
+  конструктор закритий)
+end note
+class Program {
+  - {static} Main() : void
+}
+class MainForm {
+  - OpenSettings() : void
+  - DeleteMessage() : void
+}
+class SettingsForm {
+  - _settings : AppSettings
+  - SaveSettings() : void
+}
+class ComposeForm {
+  - _useServer : CheckBox
+  - _body : TextBox
+}
+class MailService {
+  + CreateAttachment(path : string) : Attachment
+}
+class DatabaseContext {
+  + DatabaseContext(dbPath : string)
+}
+class "settings.json" as file <<file>>
+
+AppSettings --> "1" AppSettings
+Program ..> AppSettings : DatabasePath
+Program ..> DatabaseContext : створює
+MainForm ..> AppSettings : ReceiveMailOnStartup,\nConfirmPermanentDelete
+MainForm ..> SettingsForm : відкриває
+SettingsForm ..> AppSettings : редагує, Save()
+ComposeForm ..> AppSettings : Signature,\nSendViaSmtpByDefault
+MailService ..> AppSettings : MaxAttachmentSizeBytes
+AppSettings ..> file : Load() / Save()
+@enduml

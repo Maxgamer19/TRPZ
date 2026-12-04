@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+interface Aggregate {
+  + createIterator() : Iterator
+}
+class ConcreteAggregate {
+  - items : List
+  + createIterator() : Iterator
+}
+interface Iterator {
+  + first()
+  + next()
+  + isDone() : bool
+  + currentItem()
+}
+class ConcreteIterator {
+  - aggregate : ConcreteAggregate
+  - current : int
+}
+class Client
+Aggregate <|.. ConcreteAggregate
+Iterator <|.. ConcreteIterator
+ConcreteAggregate ..> ConcreteIterator : створює
+ConcreteIterator --> ConcreteAggregate
+Client --> Aggregate
+Client --> Iterator
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+interface Subject {
+  + request()
+}
+class RealSubject {
+  + request()
+}
+class Proxy {
+  - realSubject : RealSubject
+  + request()
+}
+class Client
+Subject <|.. RealSubject
+Subject <|.. Proxy
+Proxy --> RealSubject
+Client --> Subject
+note bottom of Proxy
+  перевірка доступу / кешування
+  realSubject.request()
+end note
+@enduml

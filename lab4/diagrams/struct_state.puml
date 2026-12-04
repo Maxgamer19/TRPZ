@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class Context {
+  - state : State
+  + changeState(s : State)
+  + request()
+}
+interface State {
+  + handle(context : Context)
+}
+class ConcreteStateA {
+  + handle(context : Context)
+}
+class ConcreteStateB {
+  + handle(context : Context)
+}
+Context o--> State
+State <|.. ConcreteStateA
+State <|.. ConcreteStateB
+ConcreteStateA ..> Context : changeState(new B)
+note bottom of Context : state.handle(this)
+@enduml

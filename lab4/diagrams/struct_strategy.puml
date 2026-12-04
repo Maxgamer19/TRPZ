@@ -1,0 +1,27 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class Context {
+  - strategy : Strategy
+  + setStrategy(s : Strategy)
+  + doSomething()
+}
+interface Strategy {
+  + execute(data)
+}
+class ConcreteStrategyA {
+  + execute(data)
+}
+class ConcreteStrategyB {
+  + execute(data)
+}
+class Client
+Context o--> Strategy
+Strategy <|.. ConcreteStrategyA
+Strategy <|.. ConcreteStrategyB
+Client ..> Context
+Client ..> ConcreteStrategyA : створює
+note bottom of Context : strategy.execute(data)
+@enduml

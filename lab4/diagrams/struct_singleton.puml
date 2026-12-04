@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+scale 2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class Client
+class Singleton {
+  - {static} instance : Singleton
+  - Singleton()
+  + {static} getInstance() : Singleton
+}
+note right of Singleton
+  if (instance == null)
+      instance = new Singleton()
+  return instance
+end note
+Client --> Singleton : getInstance()
+Singleton --> Singleton
+@enduml
